@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Intelligence Portal - Centric Consulting</title>
+    <link rel="stylesheet" href="/static/styles.css?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="logo-circle"></div>
+                    <div class="logo-x"></div>
+                    <div class="logo-square"></div>
+                </div>
+                <span class="logo-text">Icon Intelligence</span>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-link active">Icons</a>
+                <a href="#" class="nav-link">Categories</a>
+                <a href="#" class="nav-link">Search</a>
+                <a href="#" class="nav-link">API</a>
+            </nav>
+            <div class="header-actions">
+                <button class="btn-secondary">Documentation</button>
+                <button class="btn-primary">Log In</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-content">
+            <div class="search-header">
+                <h1>Browse Intelligent Business Icons</h1>
+                <p>Discover contextually appropriate icons for your presentations</p>
+            </div>
+            <div class="search-bar">
+                <div class="search-dropdown">
+                    <span>Icons</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <input type="text" id="searchInput" placeholder="Search over 600 business icons..."
+                    class="search-input">
+                <button class="search-btn">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section">
+        <div class="filter-content">
+            <div class="filter-tabs">
+                <div class="filter-tab active">
+                    <span>Icons</span>
+                    <span class="tab-count" id="iconCount">600</span>
+                </div>
+            </div>
+            <div class="filter-options">
+                <span class="filter-label">Filter by:</span>
+                <label class="filter-checkbox">
+                    <input type="checkbox" id="filterSolid">
+                    <span class="checkmark"></span>
+                    Solid
+                </label>
+                <label class="filter-checkbox">
+                    <input type="checkbox" id="filterLine">
+                    <span class="checkmark"></span>
+                    Line
+                </label>
+                <div class="filter-button new-feature">
+                    <span>NEW +</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-wrapper">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar">
+                <div class="filter-group">
+                    <h3>Business Category</h3>
+                    <div class="filter-list" id="categoryFilters">
+                        <!-- Categories will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <h3>Primary Shape</h3>
+                    <div class="filter-list" id="shapeFilters">
+                        <!-- Shapes will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <h3>Complexity Level</h3>
+                    <div class="filter-list" id="complexityFilters">
+                        <!-- Complexity levels will be populated by JavaScript -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Icon Grid -->
+            <section class="icon-grid-section">
+                <div class="grid-header">
+                    <div class="results-info">
+                        <span id="resultsCount">600</span> icons found
+                    </div>
+                    <div class="view-options">
+                        <button class="view-btn active" data-view="grid">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="view-btn" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="icon-grid" id="iconGrid">
+                    <!-- Icons will be populated by JavaScript -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be populated by JavaScript -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Icon Modal -->
+    <div class="modal" id="iconModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Icon Details</h2>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <img id="modalIconImage" src="" alt="Icon">
+                </div>
+                <div class="modal-info">
+                    <div class="info-group">
+                        <label>Filename:</label>
+                        <span id="modalFilename"></span>
+                    </div>
+                    <div class="info-group">
+                        <label>Category:</label>
+                        <span id="modalCategory"></span>
+                    </div>
+                    <div class="info-group">
+                        <label>Shape:</label>
+                        <span id="modalShape"></span>
+                    </div>
+                    <div class="info-group">
+                        <label>Complexity:</label>
+                        <span id="modalComplexity"></span>
+                    </div>
+                    <div class="info-group">
+                        <label>Tags:</label>
+                        <div class="modal-tags" id="modalTags"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="modalDownload">Download</button>
+                <button class="btn-primary" id="modalUse">Use Icon</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js?v=5"></script>
+</body>
+
+</html>
