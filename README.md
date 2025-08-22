@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Icon Intelligence Portal 🎯
 
 A modern, intelligent portal for discovering and managing Centric's icon repository. Built for consultants who need to quickly find contextually appropriate icons for their presentations.
@@ -117,3 +118,7 @@ IconIntel/
 ## 📝 License
 
 Built for Centric Consulting - Internal Use 
+=======
+# IconIntel
+Intelligent Icon search with BLIP tagged metadata
+>>>>>>> 3ef75726102361296ba563f750e829adffb0ac5c
