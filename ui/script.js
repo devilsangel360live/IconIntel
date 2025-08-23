@@ -7,7 +7,7 @@ class IconPortal {
         this.currentFilters = {
             categories: [], // Changed from single category to array
             shapes: [],     // Changed from single shape to array
-            complexity: null, // Keep single for complexity
+            complexities: [], // Changed from single complexity to array
             search: ''
         };
         this.icons = [];
@@ -48,7 +48,7 @@ class IconPortal {
             // Add filters
             if (filters.categories && filters.categories.length > 0) url += `&category=${filters.categories.join(',')}`;
             if (filters.shapes && filters.shapes.length > 0) url += `&shape=${filters.shapes.join(',')}`;
-            if (filters.complexity) url += `&complexity=${filters.complexity}`;
+            if (filters.complexities && filters.complexities.length > 0) url += `&complexity=${filters.complexities.join(',')}`;
             
             const response = await fetch(url);
             const data = await response.json();
@@ -65,33 +65,18 @@ class IconPortal {
             this.currentPage = page;
             this.currentFilters = { ...this.currentFilters, ...filters };
             
-            // For filtered results, we need to get the total count from the stats
-            if (filters.categories && filters.categories.length > 0 || filters.shapes && filters.shapes.length > 0 || filters.complexity) {
-                let totalCount = 0;
+            // For filtered results, we need to get the total count from the API response
+            // Since we're now using AND logic, the API will return the correct filtered count
+            if (filters.categories && filters.categories.length > 0 || filters.shapes && filters.shapes.length > 0 || filters.complexities && filters.complexities.length > 0) {
+                // Use the total_results from the API response for accurate count
+                this.filteredTotalIcons = data.pagination?.total_results || this.icons.length;
                 
-                // Calculate total for multiple categories
-                if (filters.categories && filters.categories.length > 0 && this.stats && this.stats.category_counts) {
-                    totalCount = filters.categories.reduce((sum, cat) => {
-                        return sum + (this.stats.category_counts[cat] || 0);
-                    }, 0);
-                }
-                // Calculate total for multiple shapes
-                else if (filters.shapes && filters.shapes.length > 0 && this.stats && this.stats.shape_counts) {
-                    totalCount = filters.shapes.reduce((sum, shape) => {
-                        return sum + (this.stats.shape_counts[shape] || 0);
-                    }, 0);
-                }
-                // Single complexity filter
-                else if (filters.complexity && this.stats && this.stats.complexity_counts) {
-                    totalCount = this.stats.complexity_counts[filters.complexity] || 0;
-                    console.log('Complexity filter debug:', {
-                        complexity: filters.complexity,
-                        stats: this.stats.complexity_counts,
-                        calculatedTotal: totalCount
-                    });
-                }
-                
-                this.filteredTotalIcons = totalCount;
+                console.log('Filter debug:', {
+                    filters: filters,
+                    apiTotalResults: data.pagination?.total_results,
+                    iconsLength: this.icons.length,
+                    finalTotal: this.filteredTotalIcons
+                });
             } else {
                 // No filters, use total database count
                 this.filteredTotalIcons = this.totalIcons;
@@ -100,6 +85,18 @@ class IconPortal {
             this.renderIcons();
             this.renderPagination();
             this.updateResultsCount();
+            
+            // Update filter counts to show intersection counts
+            if (filters.categories && filters.categories.length > 0 || 
+                filters.shapes && filters.shapes.length > 0 || 
+                filters.complexities && filters.complexities.length > 0) {
+                await this.updateFilterCounts(filters);
+            } else {
+                // No filters - reset all counts to original database values
+                this.resetFilterTypeCounts('category');
+                this.resetFilterTypeCounts('shape');
+                this.resetFilterTypeCounts('complexity');
+            }
             
         } catch (error) {
             console.error('Failed to load icons:', error);
@@ -298,11 +295,22 @@ class IconPortal {
                 filters.shapes = filters.shapes.filter(shape => shape !== value);
             }
         } else if (filterType === 'complexity') {
-            filters.complexity = isChecked ? value : null;
+            if (isChecked) {
+                // Add complexity if not already present
+                if (!filters.complexities.includes(value)) {
+                    filters.complexities = [...filters.complexities, value];
+                }
+            } else {
+                // Remove complexity
+                filters.complexities = filters.complexities.filter(comp => comp !== value);
+            }
         }
         
         // Reset to first page when filters change
         await this.loadIcons(1, filters);
+        
+        // Update filter counts to show intersection counts
+        await this.updateFilterCounts(filters);
     }
 
     async handleSearch() {
@@ -310,6 +318,10 @@ class IconPortal {
         
         if (query === '') {
             await this.loadIcons(1, {});
+            // Reset filter counts when clearing search
+            this.resetFilterTypeCounts('category');
+            this.resetFilterTypeCounts('shape');
+            this.resetFilterTypeCounts('complexity');
         } else {
             await this.searchIcons(query, 1);
         }
@@ -430,6 +442,137 @@ class IconPortal {
     updateResultsCount() {
         const count = this.filteredTotalIcons || this.icons.length;
         document.getElementById('resultsCount').textContent = count;
+    }
+    
+    async updateFilterCounts(filters) {
+        try {
+            // Get all icons that match the current filters (excluding the filter type being updated)
+            let baseResults = [];
+            
+            if (filters.categories && filters.categories.length > 0 || 
+                filters.shapes && filters.shapes.length > 0 || 
+                filters.complexities && filters.complexities.length > 0) {
+                
+                // Start with all icons and apply current filters
+                const response = await fetch(`${this.apiBase}/browse?limit=1000`);
+                const data = await response.json();
+                baseResults = data.results;
+                
+                // Apply category filter if specified
+                if (filters.categories && filters.categories.length > 0) {
+                    baseResults = baseResults.filter(icon => 
+                        filters.categories.includes(icon.business_category)
+                    );
+                }
+                
+                // Apply shape filter if specified
+                if (filters.shapes && filters.shapes.length > 0) {
+                    baseResults = baseResults.filter(icon => 
+                        filters.shapes.includes(icon.primary_shape)
+                    );
+                }
+                
+                // Apply complexity filter if specified
+                if (filters.complexities && filters.complexities.length > 0) {
+                    baseResults = baseResults.filter(icon => 
+                        filters.complexities.includes(icon.complexity_level)
+                    );
+                }
+            }
+            
+            // Update category counts
+            if (filters.categories && filters.categories.length > 0) {
+                this.updateFilterTypeCounts('category', baseResults, filters);
+            } else {
+                this.resetFilterTypeCounts('category');
+            }
+            
+            // Update shape counts
+            if (filters.shapes && filters.shapes.length > 0) {
+                this.updateFilterTypeCounts('shape', baseResults, filters);
+            } else {
+                this.resetFilterTypeCounts('shape');
+            }
+            
+            // Update complexity counts
+            if (filters.complexities && filters.complexities.length > 0) {
+                this.updateFilterTypeCounts('complexity', baseResults, filters);
+            } else {
+                this.resetFilterTypeCounts('complexity');
+            }
+            
+        } catch (error) {
+            console.error('Failed to update filter counts:', error);
+        }
+    }
+    
+    updateFilterTypeCounts(filterType, baseResults, filters) {
+        const filterContainer = document.getElementById(`${filterType}Filters`);
+        if (!filterContainer) return;
+        
+        // Count icons by the filter type
+        const counts = {};
+        baseResults.forEach(icon => {
+            let value;
+            if (filterType === 'category') {
+                value = icon.business_category;
+            } else if (filterType === 'shape') {
+                value = icon.primary_shape;
+            } else if (filterType === 'complexity') {
+                value = icon.complexity_level;
+            }
+            
+            if (value) {
+                counts[value] = (counts[value] || 0) + 1;
+            }
+        });
+        
+        // Update the count displays
+        filterContainer.querySelectorAll('.filter-item').forEach(item => {
+            const checkbox = item.querySelector('input');
+            const countSpan = item.querySelector('.count');
+            const value = checkbox.value;
+            
+            if (countSpan) {
+                const count = counts[value] || 0;
+                countSpan.textContent = count;
+                
+                // Visual feedback - dim items with 0 count
+                if (count === 0) {
+                    item.style.opacity = '0.5';
+                    item.style.pointerEvents = 'none';
+                } else {
+                    item.style.opacity = '1';
+                    item.style.pointerEvents = 'auto';
+                }
+            }
+        });
+    }
+    
+    resetFilterTypeCounts(filterType) {
+        const filterContainer = document.getElementById(`${filterType}Filters`);
+        if (!filterContainer) return;
+        
+        // Reset to original database counts
+        filterContainer.querySelectorAll('.filter-item').forEach(item => {
+            const countSpan = item.querySelector('.count');
+            const value = item.querySelector('input').value;
+            
+            if (countSpan && this.stats) {
+                let originalCount = 0;
+                if (filterType === 'category') {
+                    originalCount = this.stats.category_counts[value] || 0;
+                } else if (filterType === 'shape') {
+                    originalCount = this.stats.shape_counts[value] || 0;
+                } else if (filterType === 'complexity') {
+                    originalCount = this.stats.complexity_counts[value] || 0;
+                }
+                
+                countSpan.textContent = originalCount;
+                item.style.opacity = '1';
+                item.style.pointerEvents = 'auto';
+            }
+        });
     }
 
     capitalizeFirst(str) {

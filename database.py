@@ -229,8 +229,13 @@ class IconDatabase:
                     'filename': icon.filename,
                     'path': icon.path,
                     'caption': icon.caption,
+                    'business_tags': icon.business_tags,
                     'semantic_tags': icon.semantic_tags,
-                    'dimensions': icon.dimensions
+                    'all_tags': icon.all_tags,
+                    'dimensions': icon.dimensions,
+                    'complexity_level': icon.complexity_level,
+                    'business_category': icon.business_category,
+                    'primary_shape': icon.primary_shape
                 }
                 icons.append(icon_dict)
             
@@ -259,7 +264,12 @@ class IconDatabase:
                     'path': icon.path,
                     'caption': icon.caption,
                     'business_tags': icon.business_tags,
-                    'dimensions': icon.dimensions
+                    'semantic_tags': icon.semantic_tags,
+                    'all_tags': icon.all_tags,
+                    'dimensions': icon.dimensions,
+                    'complexity_level': icon.complexity_level,
+                    'business_category': icon.business_category,
+                    'primary_shape': icon.primary_shape
                 }
                 icons.append(icon_dict)
             
@@ -267,6 +277,40 @@ class IconDatabase:
             
         except Exception as e:
             print(f"❌ Shape search failed: {e}")
+            return []
+        finally:
+            session.close()
+    
+    def get_icons_by_complexity(self, complexity: str, limit: int = 50) -> List[Dict]:
+        """Get icons by complexity level - Updated to include all_tags field"""
+        session = self.get_session()
+        
+        try:
+            results = session.query(Icon).filter(
+                Icon.complexity_level == complexity
+            ).limit(limit).all()
+            
+            icons = []
+            for icon in results:
+                icon_dict = {
+                    'id': icon.id,
+                    'filename': icon.filename,
+                    'path': icon.path,
+                    'caption': icon.caption,
+                    'business_tags': icon.business_tags,
+                    'semantic_tags': icon.semantic_tags,
+                    'all_tags': icon.all_tags,
+                    'dimensions': icon.dimensions,
+                    'complexity_level': icon.complexity_level,
+                    'business_category': icon.business_category,
+                    'primary_shape': icon.primary_shape
+                }
+                icons.append(icon_dict)
+            
+            return icons
+            
+        except Exception as e:
+            print(f"❌ Complexity search failed: {e}")
             return []
         finally:
             session.close()

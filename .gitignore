@@ -26,7 +26,7 @@ venv/
 env/
 ENV/
 .venv/
-.env/
+.env
 
 # IDE
 .vscode/
@@ -45,122 +45,26 @@ ehthumbs.db
 Thumbs.db
 
 # Project specific
-icons/*.png
-icons/*.jpg
-icons/*.jpeg
-icons/*.gif
-icons/*.svg
-icons/*.ico
-icons/*.bmp
-icons/*.tiff
-icons/*.webp
-
-# Data files (can be large)
+database/*.db
 data/*.json
-data/*.db
-data/*.sqlite
-data/*.csv
-data/*.xlsx
-data/*.pkl
-data/*.h5
-data/*.hdf5
-
-# Model files and caches
-*.safetensors
-*.bin
-*.pt
-*.pth
-*.onnx
-.cache/
 models/
-checkpoints/
-
-# Hugging Face cache
-.cache/huggingface/
-.cache/torch/
-.cache/transformers/
-
-# Logs
 *.log
-logs/
-tensorboard_logs/
+.env.local
+.env.production
 
 # Temporary files
 *.tmp
 *.temp
-temp/
-tmp/
-
-# Environment variables
-.env
-.env.local
-.env.production
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
-# Jupyter notebooks
-.ipynb_checkpoints/
-*.ipynb
-
-# Coverage reports
-htmlcov/
-.coverage
-.coverage.*
-coverage.xml
-*.cover
-
-# pytest
-.pytest_cache/
-
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
-
-# pytype static type analyzer
-.pytype/
-
-# Cython debug symbols
-cython_debug/
-
-# Backup files
 *.bak
 *.backup
-*.old
 
-# Archive files
+# AI model files
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+# Large data files
 *.zip
 *.tar.gz
-*.rar
-*.7z
-
-# Large media files
-*.mp4
-*.avi
-*.mov
-*.wmv
-*.flv
-*.webm
-*.mkv
-
-# Audio files
-*.mp3
-*.wav
-*.flac
-*.aac
-*.ogg
-*.wma
-
-# Keep important project files
-!icons/README.md
-!data/README.md
-!requirements.txt
-!README.md
-!ENHANCED_TAGGING_README.md
-!ENHANCED_TAGGING_SUMMARY.md 
+*.rar 

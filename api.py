@@ -111,8 +111,24 @@ async def search_icons(
         if shape:
             results = [r for r in results if r.get('primary_shape') == shape]
         
+        # For complexity, we need to get the actual count from database
         if complexity:
-            results = [r for r in results if r.get('complexity_level') == complexity]
+            # Handle multiple complexity values
+            complexities = [comp.strip() for comp in complexity.split(',')]
+            complexity_results = []
+            for comp in complexities:
+                comp_results = db.get_icons_by_complexity(comp, limit=1000)  # Get all for accurate count
+                complexity_results.extend(comp_results)
+            
+            # Remove duplicates
+            seen_ids = set()
+            unique_complexity_results = []
+            for result in complexity_results:
+                if result['id'] not in seen_ids:
+                    seen_ids.add(result['id'])
+                    unique_complexity_results.append(result)
+            
+            results = [r for r in results if r.get('id') in [cr['id'] for cr in unique_complexity_results]]
         
         return {
             "query": q,
@@ -234,45 +250,43 @@ async def browse_icons(
     try:
         results = []
         
-        # Handle multiple categories
-        if category:
-            categories = [cat.strip() for cat in category.split(',')]
-            for cat in categories:
-                cat_results = db.get_icons_by_category(cat, limit=limit + offset)
-                results.extend(cat_results)
-            
-            # Remove duplicates based on icon ID
-            seen_ids = set()
-            unique_results = []
-            for result in results:
-                if result['id'] not in seen_ids:
-                    seen_ids.add(result['id'])
-                    unique_results.append(result)
-            results = unique_results
-            
-        # Handle multiple shapes
-        elif shape:
-            shapes = [shape.strip() for shape in shape.split(',')]
-            for shape_name in shapes:
-                shape_results = db.get_icons_by_shape(shape_name, limit=limit + offset)
-                results.extend(shape_results)
-            
-            # Remove duplicates based on icon ID
-            seen_ids = set()
-            unique_results = []
-            for result in results:
-                if result['id'] not in seen_ids:
-                    seen_ids.add(result['id'])
-                    unique_results.append(result)
-            results = unique_results
-            
-        else:
-            # Get all icons with pagination
+        # Start with all icons if no filters, or apply filters sequentially
+        if not any([category, shape, complexity]):
+            # No filters - get all icons with pagination
             results = db.search_icons("", limit=limit + offset)
-        
-        # Apply complexity filter if specified
-        if complexity:
-            results = [r for r in results if r.get('complexity_level') == complexity]
+        else:
+            # Apply filters sequentially (AND logic)
+            results = []
+            
+            # Start with all icons and apply filters sequentially (AND logic)
+            results = db.search_icons("", limit=1000)  # Get all icons for filtering
+            
+            # Apply category filter if specified
+            if category and results:
+                categories = [cat.strip() for cat in category.split(',')]
+                category_filtered = []
+                for result in results:
+                    if result.get('business_category') in categories:
+                        category_filtered.append(result)
+                results = category_filtered
+            
+            # Apply shape filter if specified
+            if shape and results:
+                shapes = [shape.strip() for shape in shape.split(',')]
+                shape_filtered = []
+                for result in results:
+                    if result.get('primary_shape') in shapes:
+                        shape_filtered.append(result)
+                results = shape_filtered
+            
+            # Apply complexity filter if specified
+            if complexity and results:
+                complexities = [comp.strip() for comp in complexity.split(',')]
+                complexity_filtered = []
+                for result in results:
+                    if result.get('complexity_level') in complexities:
+                        complexity_filtered.append(result)
+                results = complexity_filtered
         
         # Apply pagination
         total_count = len(results)

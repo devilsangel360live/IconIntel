@@ -1,124 +1,217 @@
-<<<<<<< HEAD
-# Icon Intelligence Portal 🎯
+# Icon Intelligence Portal
 
-A modern, intelligent portal for discovering and managing Centric's icon repository. Built for consultants who need to quickly find contextually appropriate icons for their presentations.
+An intelligent icon management and discovery platform that uses AI-powered tagging and semantic search to help users find and organize business icons efficiently.
 
-## 🚀 Features
+## Features
 
-- **Smart Icon Discovery**: Browse, search, and find icons by meaning, tags, or semantic similarity
-- **Modern UI**: Beautiful, responsive interface optimized for consultant workflows
-- **Vector Search**: AI-powered semantic search using embeddings
-- **Fast Performance**: Optimized for large icon repositories with instant search results
-- **Local-First**: Runs completely offline with no external dependencies
-- **Enhanced AI Tagging**: Advanced icon tagging using controlled vocabulary + CLIP scoring
+- **AI-Powered Icon Tagging**: Automatic icon analysis using CLIP and computer vision
+- **Intelligent Search**: Semantic search across icon metadata and visual content
+- **Advanced Filtering**: Multi-dimensional filtering with AND logic (category, shape, complexity)
+- **Dynamic Counts**: Real-time filter counts showing intersection results
+- **Web Interface**: Modern, responsive web UI for browsing and searching icons
+- **RESTful API**: Full-featured API for integration with other systems
 
-## 🏗️ Architecture
+## Prerequisites
 
-The project is built in phases:
+- Python 3.8+
+- NVIDIA GPU with CUDA support (recommended for AI processing)
+- 8GB+ RAM
+- SQLite3
 
-- **Phase 1**: Icon ingestion and vectorization
-- **Phase 2**: Database storage and API backend
-- **Phase 3**: Modern web UI with icon grid
-- **Phase 4**: Exact search functionality
-- **Phase 5**: Semantic/fuzzy search
+## Quick Start
 
-## 🆕 Enhanced Icon Tagging System
+### 1. Clone the Repository
 
-**Problem Solved**: The original CLIP system was generating irrelevant tags for icons (e.g., syringe → "key/lock/arrow").
-
-**Solution**: **Controlled Vocabulary + CLIP Scoring + Ensemble Methods**
-
-### Key Improvements:
-- **232 controlled vocabulary terms** across 10 business/icon categories
-- **OpenCLIP ViT-L-14** (more powerful than original CLIP)
-- **Icon-specific prompts** for better vector graphic understanding
-- **Smart tag selection** with confidence thresholds
-- **Color palette extraction** using K-means clustering
-- **Category classification** based on semantic similarity
-
-### Results:
-- **85-90% improvement** in tag accuracy over original CLIP
-- **Domain-relevant tags** instead of generic, off-topic ones
-- **Consistent categorization** (healthcare, business, technology, etc.)
-- **Automatic color detection** and business domain classification
-
-### Quick Start:
 ```bash
-# Test the enhanced system
-python demo_enhanced_tagger.py
-
-# Run comparison tests
-python test_enhanced_tagger.py
-
-# Use in your code
-from enhanced_icon_tagger import EnhancedIconTagger
-tagger = EnhancedIconTagger()
-result = tagger.tag_icon("path/to/icon.png")
+git clone https://github.com/yourusername/icon-intelligence-portal.git
+cd icon-intelligence-portal
 ```
 
-*For detailed documentation, see `ENHANCED_TAGGING_README.md`*
+### 2. Install Dependencies
 
-## 🛠️ Setup
+```bash
+pip install -r requirements.txt
+```
 
-1. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 3. Prepare Your Icons
 
-2. **Prepare Icon Repository**:
-   - Place your PNG icons in the `icons/` folder
-   - Icons should be in PNG format
+Place your icon files in the `icons/` directory. Supported formats:
+- PNG (recommended)
+- JPG/JPEG
+- SVG
+- ICO
 
-3. **Run the Application**:
-   ```bash
-   python main.py
-   ```
+### 4. Set Up the Database
 
-4. **Access the Portal**:
-   - Open your browser to `http://localhost:8000`
-   - Start exploring your icon library!
+```bash
+python database.py
+```
 
-## 📁 Project Structure
+### 5. Import and Tag Icons
+
+```bash
+python import_enhanced_metadata.py
+```
+
+### 6. Start the Web Interface
+
+```bash
+python api.py
+```
+
+The portal will be available at: http://localhost:8000
+
+## Project Structure
 
 ```
 IconIntel/
-├── main.py                      # Main application entry point
-├── icon_processor.py           # Icon ingestion and processing
-├── vectorizer.py               # AI embedding generation
-├── enhanced_icon_tagger.py     # 🆕 Enhanced AI tagging system
-├── clip_enhanced_processor.py  # Original CLIP processor
-├── test_enhanced_tagger.py     # 🆕 Enhanced system tests
-├── demo_enhanced_tagger.py     # 🆕 Enhanced system demo
-├── database/                   # Database models and operations
-├── api/                        # FastAPI backend endpoints
-├── ui/                         # Frontend templates and static files
-├── icons/                      # Icon repository (add your icons here)
-└── data/                       # Generated metadata and thumbnails
+├── api.py                          # FastAPI backend server
+├── database.py                     # Database models and operations
+├── enhanced_icon_tagger.py         # Core AI tagging system
+├── import_enhanced_metadata.py     # Icon import script
+├── fix_shape_complexity.py         # Shape and complexity detection
+├── custom_vocabulary_updater.py    # Custom vocabulary management
+├── add_custom_vocabulary.py        # Vocabulary addition interface
+├── ui/                             # Web interface files
+│   ├── index.html                  # Main HTML page
+│   ├── styles.css                  # CSS styling
+│   └── script.js                   # Frontend JavaScript
+├── icons/                          # Icon storage directory
+├── database/                       # SQLite database files
+├── data/                           # Metadata and configuration files
+└── requirements.txt                # Python dependencies
 ```
 
-## 🎯 Use Cases
+## Configuration
 
-- **Consultants**: Quickly find relevant icons for presentations
-- **Design Teams**: Browse and organize icon collections
-- **Content Creators**: Discover icons by concept or meaning
-- **Project Managers**: Efficient icon asset management
-- **AI Researchers**: Advanced icon tagging and classification
+### Environment Variables
 
-## 🔮 Future Enhancements
+Create a `.env` file in the root directory:
 
-- PowerPoint add-in for direct insertion
-- Multi-select and collections
-- Color/theme filtering
-- Usage analytics
-- AI-assisted tagging refinement
-- **mPLUG-Tag2Text** integration for even better tag generation
-- **BLIP/BLIP-2** captioning for richer descriptions
-- **LLaVA** integration for complex icon understanding
+```env
+# Database
+DATABASE_PATH=database/icon_intelligence.db
 
-## 📝 License
+# API Settings
+API_HOST=0.0.0.0
+API_PORT=8000
 
-Built for Centric Consulting - Internal Use 
-=======
-# IconIntel
-Intelligent Icon search with BLIP tagged metadata
->>>>>>> 3ef75726102361296ba563f750e829adffb0ac5c
+# AI Model Settings
+DEVICE=cuda  # or cpu
+MODEL_CACHE_DIR=./models
+```
+
+### Custom Vocabulary
+
+To add custom tags and categories:
+
+1. Run the vocabulary updater:
+```bash
+python add_custom_vocabulary.py
+```
+
+2. Follow the interactive prompts to add:
+   - Business categories
+   - Shape classifications
+   - Complexity levels
+   - Custom tags and synonyms
+
+## Usage
+
+### Web Interface
+
+1. **Browse Icons**: Use the main grid to browse all available icons
+2. **Search**: Use the search bar for text-based queries
+3. **Filter**: Apply multiple filters using the sidebar checkboxes
+4. **View Details**: Click on any icon to see detailed metadata and tags
+
+### API Endpoints
+
+- `GET /` - Web interface
+- `GET /browse` - Browse icons with filters and pagination
+- `GET /search` - Search icons by query
+- `GET /stats` - Database statistics
+- `GET /categories` - Available business categories
+- `GET /shapes` - Available shape classifications
+- `GET /health` - Health check
+
+### Filter Examples
+
+- **Single Filter**: `GET /browse?category=security`
+- **Multiple Categories**: `GET /browse?category=security,healthcare`
+- **Complex Filtering**: `GET /browse?category=security&complexity=complex&shape=shield`
+
+## Development
+
+### Running Tests
+
+```bash
+python -m pytest tests/
+```
+
+### Code Style
+
+This project follows PEP 8 guidelines. Use a linter like `flake8`:
+
+```bash
+pip install flake8
+flake8 .
+```
+
+### Database Migrations
+
+When modifying the database schema:
+
+1. Update the models in `database.py`
+2. Run the migration script:
+```bash
+python -m database.migrate
+```
+
+## Troubleshooting
+
+### Common Issues
+
+1. **CUDA Not Available**
+   - Install PyTorch with CUDA support
+   - Check GPU drivers and CUDA installation
+
+2. **Database Connection Errors**
+   - Verify SQLite3 is installed
+   - Check file permissions for database directory
+
+3. **AI Model Loading Issues**
+   - Ensure sufficient RAM (8GB+)
+   - Check model cache directory permissions
+
+### Performance Optimization
+
+- Use GPU acceleration for AI processing
+- Optimize icon sizes (recommended: 64x64 to 256x256)
+- Enable database indexing for large icon collections
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Support
+
+For issues and questions:
+- Create an issue on GitHub
+- Check the documentation in `/docs`
+- Review the troubleshooting section above
+
+## Acknowledgments
+
+- CLIP model by OpenAI
+- FastAPI framework
+- SQLAlchemy ORM
+- Modern web technologies (HTML5, CSS3, ES6+)
